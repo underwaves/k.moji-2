@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ReviewsBoard } from "@/components/site/ReviewsBoard";
-import { Arrow, PageHeader, SectionLabel } from "@/components/site/ui";
+import { Arrow, SectionLabel } from "@/components/site/ui";
 import { getPublishedReviews, getSettings } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -16,19 +16,8 @@ export default async function CreditPage() {
 
   return (
     <div>
-      <PageHeader
-        no="02"
-        eyebrow="Credit · เครดิตรีวิวจากลูกค้าจริง"
-        title="Customer"
-        italic="Credits"
-        intro={
-          settings.creditIntro ||
-          "รวมเครดิต รีวิว และเสียงตอบรับจากลูกค้าที่ใช้บริการจริงกับทางร้าน สามารถอ่านรีวิวทั้งหมดหรือร่วมฝากเครดิตให้ร้านได้ทันที"
-        }
-      />
-
       {/* Interactive Customer Reviews Board */}
-      <section className="container-x py-14 md:py-20">
+      <section className="container-x pt-2 pb-14 md:pb-20">
         <ReviewsBoard
           initialReviews={reviews.map((r) => ({
             id: r.id,

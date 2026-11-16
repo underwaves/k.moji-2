@@ -16,7 +16,7 @@ export default async function ContactPage() {
   const isExternal = (u: string) => /^https?:\/\//.test(u);
 
   return (
-    <div className="container-x pt-8 pb-20 md:pt-12">
+    <div className="container-x pb-20">
       {channels.length === 0 ? (
         <EmptyState
           title="ยังไม่ได้เพิ่มช่องทางติดต่อ"

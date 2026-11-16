@@ -19,7 +19,7 @@ export default async function WorksPage({
   ]);
 
   return (
-    <div className="container-x pt-8 pb-20 md:pt-12">
+    <div className="container-x pb-20">
       <WorksGallery works={works} categories={categories} initialSlug={category} />
     </div>
   );

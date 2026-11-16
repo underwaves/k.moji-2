@@ -3,8 +3,7 @@ import Link from "next/link";
 import { FeaturedBento } from "@/components/site/FeaturedBento";
 import { HomeVideoShowcase } from "@/components/site/HomeVideoShowcase";
 import { Reveal } from "@/components/site/Reveal";
-import { SakuraIcon } from "@/components/site/SakuraEffect";
-import { Arrow, BrandMark, EmptyState, SectionLabel } from "@/components/site/ui";
+import { Arrow, EmptyState, SectionLabel } from "@/components/site/ui";
 import {
   getContactChannels,
   getPublishedGroups,
@@ -14,7 +13,6 @@ import {
   getVisibleAnnouncements,
   summarizeReviews,
 } from "@/lib/data";
-import { mediaUrl } from "@/lib/media";
 import { ANNOUNCEMENT_KIND, formatThaiDate } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -34,8 +32,6 @@ export default async function HomePage() {
 
   const reviewStats = summarizeReviews(reviews);
   const showcaseWorks = featured.length ? featured : allWorks.slice(0, 5);
-  const heroBanner = mediaUrl(settings.heroBannerKey);
-  const logoUrl = mediaUrl(settings.logoKey);
 
   const categoryNav = [
     {
@@ -100,98 +96,9 @@ export default async function HomePage() {
   return (
     <div className="overflow-x-clip">
       {/* ============================================================ */}
-      {/* 1. HERO SECTION — Storefront Profile Card (Shernice Style)   */}
+      {/* CATEGORY NAVIGATION — Editorial Directory                    */}
       {/* ============================================================ */}
-      <section className="container-x pt-6 pb-12 sm:pt-10 sm:pb-16">
-        <div className="mx-auto max-w-[34rem]">
-          <div className="overflow-hidden rounded-[28px] border border-[#F4CBD4] bg-white shadow-[0_20px_50px_-18px_rgba(161,140,145,0.35)] backdrop-blur-sm">
-            {/* Top Cover Banner */}
-            <div className="relative h-44 w-full overflow-hidden bg-gradient-to-r from-[#FDEBF2] via-[#FCE4EC] to-[#F8DDE3] sm:h-56">
-              {heroBanner ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={heroBanner}
-                  alt={settings.shopName}
-                  className="size-full object-cover"
-                />
-              ) : (
-                <div className="relative size-full flex items-center justify-center">
-                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/60 via-transparent to-transparent" />
-                  <div className="text-center">
-                    <p className="text-xs font-semibold tracking-widest text-[#D99CAC] uppercase">Digital Studio</p>
-                    <p className="text-xl sm:text-2xl font-bold text-[#8D6874] mt-1">{settings.shopName}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Profile Avatar with Overlap & Verified Badge */}
-            <div className="relative px-5 text-center">
-              <div className="relative -mt-14 sm:-mt-16 inline-block">
-                <div className="size-24 sm:size-28 rounded-full bg-white p-1 shadow-md ring-4 ring-[#FCE4EC]">
-                  {logoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={logoUrl}
-                      alt={settings.shopName}
-                      className="size-full rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="size-full rounded-full bg-gradient-to-br from-[#FCECEF] to-[#F8DDE3] flex items-center justify-center text-2xl font-bold text-[#8D6874]">
-                      {settings.shopName ? settings.shopName.charAt(0) : "🌸"}
-                    </div>
-                  )}
-                </div>
-
-                {/* Green Verified Checkmark Badge */}
-                <div
-                  className="absolute bottom-1 right-1 sm:bottom-1.5 sm:right-1.5 size-6 sm:size-7 rounded-full bg-[#10B981] border-2 border-white flex items-center justify-center text-white shadow-sm"
-                  title="ร้านค้าที่ได้รับการยืนยัน"
-                >
-                  <svg viewBox="0 0 24 24" className="size-3.5 sm:size-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </div>
-              </div>
-
-              {/* Shop Name with Sparkle */}
-              <div className="mt-3 flex items-center justify-center gap-1.5">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#66545A]">
-                  {settings.shopName}
-                </h1>
-                <span className="text-[#E56285] text-lg sm:text-xl animate-pulse" aria-hidden="true">✦</span>
-              </div>
-
-              {/* Welcome Description / Bio */}
-              <p className="mx-auto mt-2 max-w-md pb-5 text-xs sm:text-sm text-[#7D6B71] leading-relaxed">
-                {settings.heroSubtitle ||
-                  "ยินดีต้อนรับสู่ร้าน สนใจบริการตัดต่อวิดีโอ แต่งภาพ และบริการดิจิทัล สามารถเลือกและสอบถามเพิ่มเติมได้นะคะ"}
-              </p>
-
-              {/* Minimal Stats Bar at the bottom of the card */}
-              <div className="grid grid-cols-3 border-t border-[#F8DDE3] py-3 text-center text-xs">
-                <div>
-                  <span className="block text-[11px] text-[#A18C91]">ผลงาน</span>
-                  <span className="font-bold text-[#66545A]">{allWorks.length} ชิ้น</span>
-                </div>
-                <div className="border-x border-[#F8DDE3]">
-                  <span className="block text-[11px] text-[#A18C91]">รีวิวเครดิต</span>
-                  <span className="font-bold text-[#66545A]">★ {reviewStats.averageLabel}</span>
-                </div>
-                <div>
-                  <span className="block text-[11px] text-[#A18C91]">กลุ่ม &amp; Drive</span>
-                  <span className="font-bold text-[#66545A]">{groups.length} กลุ่ม</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================ */}
-      {/* 2. CATEGORY NAVIGATION — Editorial Directory                 */}
-      {/* ============================================================ */}
-      <section id="explore" className="rule container-x py-16 md:py-24">
+      <section id="explore" className="container-x pb-16 md:pb-24">
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -254,7 +161,7 @@ export default async function HomePage() {
       </section>
 
       {/* ============================================================ */}
-      {/* 3. VIDEO SHOWCASE — Home Sample Videos                       */}
+      {/* VIDEO SHOWCASE — Home Sample Videos                          */}
       {/* ============================================================ */}
       {settings.homeVideos.length > 0 ? (
         <section id="videos" className="rule container-x py-16 md:py-24">
@@ -278,7 +185,7 @@ export default async function HomePage() {
       ) : null}
 
       {/* ============================================================ */}
-      {/* 4. FEATURED SHOWCASE — Bento Gallery + Lightbox              */}
+      {/* FEATURED SHOWCASE — Bento Gallery + Lightbox                 */}
       {/* ============================================================ */}
       <section className="rule container-x py-16 md:py-24">
         <Reveal>
@@ -300,7 +207,7 @@ export default async function HomePage() {
       </section>
 
       {/* ============================================================ */}
-      {/* 5. ANNOUNCEMENTS — Editorial Bulletin                        */}
+      {/* ANNOUNCEMENTS — Editorial Bulletin                           */}
       {/* ============================================================ */}
       <section id="announcements" className="rule container-x py-16 md:py-24">
         <Reveal>

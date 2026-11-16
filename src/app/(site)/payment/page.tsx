@@ -15,7 +15,7 @@ export default async function PaymentPage() {
   const payment = resolvePaymentConfig(settings.paymentConfig);
 
   return (
-    <div className="container-x pt-10 pb-24 md:pt-14">
+    <div className="container-x pb-24">
       <PaymentCard
         shopName={settings.shopName}
         logoKey={settings.logoKey}

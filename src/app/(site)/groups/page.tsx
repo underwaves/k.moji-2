@@ -11,7 +11,7 @@ export default async function GroupsPage() {
   const [categories, groups] = await Promise.all([getGroupCategories(), getPublishedGroups()]);
 
   return (
-    <div className="container-x pt-8 pb-20 md:pt-12">
+    <div className="container-x pb-20">
       <GroupsGallery groups={groups} categories={categories} />
     </div>
   );

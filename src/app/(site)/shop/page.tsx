@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Arrow, BrandMark, EmptyState, PageHeader, SectionLabel } from "@/components/site/ui";
+import { Arrow, BrandMark, EmptyState, SectionLabel } from "@/components/site/ui";
 import { getSettings, getVisibleAnnouncements } from "@/lib/data";
 import { mediaUrl } from "@/lib/media";
 import { ANNOUNCEMENT_KIND, formatThaiDate } from "@/lib/site";
@@ -20,15 +20,7 @@ export default async function ShopProfilePage() {
 
   return (
     <div>
-      <PageHeader
-        no="01"
-        eyebrow="Shop Profile · บัญชีร้าน"
-        title={settings.shopName}
-        italic="Store Dossier"
-        intro={settings.profileIntro || undefined}
-      />
-
-      <div className="container-x max-w-4xl pb-20">
+      <div className="container-x max-w-4xl pb-20 pt-2">
         <div className="space-y-14">
           {/* 01 Overview */}
           <section id="overview" className="scroll-mt-28">
