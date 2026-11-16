@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/site/ui";
 import { WorksGallery } from "@/components/site/WorksGallery";
 import { getPublishedWorks, getWorkCategories } from "@/lib/data";
 
@@ -20,18 +19,8 @@ export default async function WorksPage({
   ]);
 
   return (
-    <div>
-      <PageHeader
-        no="03"
-        eyebrow="Work Showcase · ตัวอย่างผลงาน"
-        title="Selected"
-        italic="Works"
-        intro="รวบรวมผลงานตัดต่อวิดีโอ แต่งภาพ งานกราฟิก และโปรเจกต์ดิจิทัลจากทางร้าน กดที่ภาพเพื่อขยายเต็มจอและดูรายละเอียด"
-      />
-
-      <section className="container-x pb-20">
-        <WorksGallery works={works} categories={categories} initialSlug={category} />
-      </section>
+    <div className="container-x pt-8 pb-20 md:pt-12">
+      <WorksGallery works={works} categories={categories} initialSlug={category} />
     </div>
   );
 }
