@@ -3,6 +3,7 @@ import { CopyButton } from "@/components/site/CopyButton";
 import { Arrow, EmptyState, SectionLabel } from "@/components/site/ui";
 import { getContactChannels, getSettings } from "@/lib/data";
 import { PlatformIcon, platformOf } from "@/lib/platforms";
+import { resolveSiteTexts } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "ติดต่อร้าน (Contact)",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const [settings, channels] = await Promise.all([getSettings(), getContactChannels()]);
+  const siteTexts = resolveSiteTexts(settings.siteTexts);
   const primary = channels.find((c) => c.isPrimary) ?? channels[0] ?? null;
   const others = primary ? channels.filter((c) => c.id !== primary.id) : channels;
   const isExternal = (u: string) => /^https?:\/\//.test(u);
@@ -31,7 +33,7 @@ export default async function ContactPage() {
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="t-label rounded-full border border-[#F4CBD4] bg-white px-3 py-1 text-[#66545A]">
-                      ช่องทางหลัก · Primary
+                      {siteTexts.contactPrimaryBadge}
                     </span>
                     <span className="grid size-14 place-items-center rounded-2xl border border-[#F4CBD4] bg-white text-[#66545A] shadow-xs">
                       <PlatformIcon platform={primary.platform} className="size-7" />
@@ -71,8 +73,8 @@ export default async function ContactPage() {
           {/* Operating Hours */}
           <aside className="flex flex-col gap-6 lg:col-span-5">
             <div className="h-full rounded-2xl border border-[#F8DDE3] bg-white p-7 shadow-[0_10px_28px_-16px_rgba(161,140,145,0.2)] sm:p-8">
-              <SectionLabel no="01">Operating Hours</SectionLabel>
-              <h2 className="t-headline mt-4 text-2xl text-[#66545A]">เวลาทำการ</h2>
+              <SectionLabel no="01">{siteTexts.contactHoursLabel}</SectionLabel>
+              <h2 className="t-headline mt-4 text-2xl text-[#66545A]">{siteTexts.contactHoursTitle}</h2>
               {settings.openingHours.length > 0 ? (
                 <dl className="mt-5 border-t border-[#F4CBD4]">
                   {settings.openingHours.map((h, i) => (
@@ -83,7 +85,7 @@ export default async function ContactPage() {
                   ))}
                 </dl>
               ) : (
-                <p className="mt-3 text-sm text-[#A18C91]">เปิดรับสอบถามทุกวันตามเวลาที่แอดมินแจ้ง</p>
+                <p className="mt-3 text-sm text-[#A18C91]">{siteTexts.contactHoursFallback}</p>
               )}
               {settings.hoursNote ? <p className="mt-4 text-sm text-[#A18C91]">{settings.hoursNote}</p> : null}
             </div>
@@ -95,7 +97,7 @@ export default async function ContactPage() {
       {others.length > 0 ? (
         <section className="rule mt-14 pt-12">
           <SectionLabel no="02">All Channels</SectionLabel>
-          <h2 className="t-headline mt-4 text-2xl text-[#66545A] sm:text-3xl">ช่องทางโซเชียลและการติดต่ออื่น ๆ</h2>
+          <h2 className="t-headline mt-4 text-2xl text-[#66545A] sm:text-3xl">{siteTexts.contactOtherTitle}</h2>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((c) => {

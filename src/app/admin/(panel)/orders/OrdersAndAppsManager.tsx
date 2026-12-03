@@ -665,6 +665,11 @@ export function OrdersAndAppsManager({
                           <strong className="text-ink">{o.contactInfo}</strong>
                           {o.note ? ` · หมายเหตุลูกค้า: "${o.note}"` : ""}
                         </p>
+                        {o.shippingAddress ? (
+                          <p className="mt-1 rounded-lg border border-[#F4CBD4] bg-[#FFF5F7] px-2.5 py-1.5 text-xs text-[#66545A]">
+                            <strong>ที่อยู่จัดส่ง:</strong> {o.shippingAddress}
+                          </p>
+                        ) : null}
                       </div>
                       <div className="flex flex-col items-end gap-1 text-right text-xs text-muted">
                         <div className="flex flex-wrap justify-end gap-1.5">

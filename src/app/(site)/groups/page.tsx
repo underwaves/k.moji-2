@@ -1,18 +1,30 @@
 import type { Metadata } from "next";
-import { GroupsGallery } from "@/components/site/GroupsGallery";
-import { getGroupCategories, getPublishedGroups } from "@/lib/data";
+import { PaymentCard } from "@/components/site/PaymentCard";
+import { getContactChannels, getSettings } from "@/lib/data";
+import { DEFAULT_LAO_THAI_EXCHANGE_CONFIG, resolvePaymentConfig } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "ตัวอย่างกลุ่มและคลังไฟล์ (Group Showcase)",
-  description: "รวมภาพตัวอย่างกลุ่มบริการและคลังไฟล์ Google Drive คลิกดูภาพเพื่อเปิดป้อปอัพและลิงก์ Drive",
+  title: "แลกเงิน ลาว-ไทย",
+  description: "บริการแลกเงิน ลาว-ไทย โน้ตสลิป คิวอาร์ และเลขบัญชีสำหรับโอนเงิน",
 };
 
 export default async function GroupsPage() {
-  const [categories, groups] = await Promise.all([getGroupCategories(), getPublishedGroups()]);
+  const [settings, channels] = await Promise.all([getSettings(), getContactChannels()]);
+  const payment = resolvePaymentConfig(
+    settings.laoThaiExchangeConfig,
+    DEFAULT_LAO_THAI_EXCHANGE_CONFIG,
+  );
 
   return (
-    <div className="container-x pb-20">
-      <GroupsGallery groups={groups} categories={categories} />
+    <div className="container-x pb-24">
+      <PaymentCard
+        shopName={settings.shopName}
+        logoKey={settings.logoKey}
+        payment={payment}
+        channels={channels}
+      />
     </div>
   );
 }

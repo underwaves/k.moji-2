@@ -2,12 +2,21 @@ import Link from "next/link";
 import type { ContactChannel, ShopSettings } from "@/db/schema";
 import { mediaUrl } from "@/lib/media";
 import { PlatformIcon } from "@/lib/platforms";
-import { NAV_ITEMS } from "@/lib/site";
+import { NAV_ITEMS, resolveSiteTexts } from "@/lib/site";
 import { CopyButton } from "./CopyButton";
 import { BrandMark } from "./ui";
 
 export function SiteFooter({ settings, channels }: { settings: ShopSettings; channels: ContactChannel[] }) {
   const s = settings;
+  const siteTexts = resolveSiteTexts(s.siteTexts);
+  const navLabelMap: Record<string, string> = {
+    "/payment": siteTexts.dockPayment.label,
+    "/credit": siteTexts.dockCredit.label,
+    "/works": siteTexts.dockWorks.label,
+    "/groups": siteTexts.dockGroups.label,
+    "/exchange": siteTexts.dockExchange.label,
+    "/contact": siteTexts.dockContact.label,
+  };
   const footerChannels = channels.filter((c) => c.showInFooter && c.url);
   const year = new Date().getFullYear();
   const isExternal = (href: string) => /^https?:\/\//.test(href);
@@ -34,15 +43,15 @@ export function SiteFooter({ settings, channels }: { settings: ShopSettings; cha
         </div>
 
         <nav aria-label="เมนูทางลัด" className="md:col-span-3">
-          <p className="t-label mb-5 text-[#A18C91]">Index · สารบัญ</p>
+          <p className="t-label mb-5 text-[#A18C91]">{siteTexts.footerIndexTitle}</p>
           <ul className="space-y-2.5 text-[#66545A]">
             <li>
-              <Link href="/" className="link-u">หน้าแรก</Link>
+              <Link href="/" className="link-u">{siteTexts.dockHome.label}</Link>
             </li>
             {NAV_ITEMS.map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className="link-u">
-                  {n.label}
+                  {navLabelMap[n.href] || n.label}
                 </Link>
               </li>
             ))}
@@ -57,7 +66,7 @@ export function SiteFooter({ settings, channels }: { settings: ShopSettings; cha
         </nav>
 
         <div className="md:col-span-4">
-          <p className="t-label mb-5 text-[#A18C91]">Contact · ช่องทางติดต่อ</p>
+          <p className="t-label mb-5 text-[#A18C91]">{siteTexts.footerContactTitle}</p>
           {footerChannels.length ? (
             <ul className="space-y-3">
               {footerChannels.map((c) => (
@@ -96,7 +105,7 @@ export function SiteFooter({ settings, channels }: { settings: ShopSettings; cha
         <div className="container-x flex flex-col items-start justify-between gap-2 py-5 text-xs text-[#A18C91] sm:flex-row sm:items-center">
           <span>{s.copyrightText || `© ${year} ${s.shopName}. All rights reserved.`}</span>
           <div className="flex flex-wrap items-center gap-4">
-            <span className="t-label">桜 Minimal Storefront · Digital Services</span>
+            <span className="t-label">{siteTexts.footerBadgeText}</span>
             <Link
               href="/admin"
               className="rounded-full border border-[#F4CBD4] bg-white/80 px-3 py-1 text-[11px] font-medium text-[#66545A] transition-colors hover:bg-[#FCECEF]"

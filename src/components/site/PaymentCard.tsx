@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ContactChannel, PaymentConfig } from "@/db/schema";
 import { mediaUrl } from "@/lib/media";
-import { SlipUploaderBox } from "./SlipUploaderBox";
-import { BrandMark } from "./ui";
 
 type Props = {
   shopName: string;
@@ -81,7 +79,7 @@ export function PaymentDetailsPanel({
       {showDivider ? (
         <div className="flex items-center gap-3 py-1 text-xs font-medium text-[#A18C91]">
           <span className="h-px flex-1 bg-[#F4CBD4]" />
-          <span>ช่องทางชำระเงิน</span>
+          <span>{payment.dividerLabel || "ช่องทางชำระเงิน"}</span>
           <span className="h-px flex-1 bg-[#F4CBD4]" />
         </div>
       ) : null}
@@ -211,7 +209,9 @@ export function PaymentCard({ shopName, logoKey, payment }: Props) {
           </div>
         </div>
         <div className="flex items-center justify-center gap-1.5">
-          <h1 className="t-display text-2xl font-bold tracking-tight text-[#66545A] sm:text-3xl">{shopName}</h1>
+          <h1 className="t-display text-2xl font-bold tracking-tight text-[#66545A] sm:text-3xl">
+            {payment.title?.trim() || shopName}
+          </h1>
           <span className="text-lg text-[#E56285] animate-pulse" aria-hidden="true">✦</span>
         </div>
         <p className="mt-0.5 text-sm font-medium text-[#A18C91]">{payment.subtitle}</p>
@@ -219,15 +219,12 @@ export function PaymentCard({ shopName, logoKey, payment }: Props) {
 
       <div className="mt-5 space-y-4">
         <PaymentDetailsPanel payment={payment} defaultPreOpen />
-
-        {/* Upload Transfer Slip & Live Status Check */}
-        <SlipUploaderBox />
       </div>
 
       {/* Bottom Helpful Actions */}
       <div className="mt-6 border-t border-[#F8DDE3] pt-4">
         <Link href="/contact" className="btn btn-primary w-full justify-center">
-          ติดต่อสอบถาม
+          {payment.contactButtonLabel || "ติดต่อสอบถาม"}
         </Link>
       </div>
     </div>

@@ -13,7 +13,7 @@ import {
   summarizeReviews,
 } from "@/lib/data";
 import { mediaUrl } from "@/lib/media";
-import { ANNOUNCEMENT_KIND } from "@/lib/site";
+import { ANNOUNCEMENT_KIND, resolveSiteTexts } from "@/lib/site";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [settings, channels, announcements, allWorks, reviews, groups] = await Promise.all([
@@ -24,6 +24,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     getPublishedReviews(),
     getPublishedGroups(),
   ]);
+
+  const siteTexts = resolveSiteTexts(settings.siteTexts);
 
   const reviewStats = summarizeReviews(reviews);
   const ticker = announcements
@@ -39,18 +41,17 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </a>
       <SiteHeader shopName={settings.shopName} tagline={settings.tagline} logoUrl={mediaUrl(settings.logoKey)} ticker={ticker} />
       
-      {/* 🌸 Storefront Profile Card — Shown on every storefront page */}
-      <section className="container-x pt-6 pb-8 sm:pt-10 sm:pb-10">
-        <StorefrontProfileCard
-          shopName={settings.shopName}
-          heroBannerUrl={mediaUrl(settings.heroBannerKey)}
-          logoUrl={mediaUrl(settings.logoKey)}
-          heroSubtitle={settings.heroSubtitle}
-          worksCount={allWorks.length}
-          reviewAverage={reviewStats.averageLabel}
-          groupsCount={groups.length}
-        />
-      </section>
+      {/* 🌸 Storefront Profile Card — Shown on every storefront page except payment */}
+      <StorefrontProfileCard
+        shopName={settings.shopName}
+        heroBannerUrl={mediaUrl(settings.heroBannerKey)}
+        logoUrl={mediaUrl(settings.logoKey)}
+        heroSubtitle={settings.heroSubtitle}
+        worksCount={allWorks.length}
+        reviewAverage={reviewStats.averageLabel}
+        groupsCount={groups.length}
+        siteTexts={siteTexts}
+      />
 
       <main id="main" className="min-h-[60vh] min-w-0 pb-16 sm:pb-0">
         {children}
@@ -64,6 +65,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         primaryContactUrl={primaryChannel?.url}
         primaryContactLabel={primaryChannel?.label}
         primaryContactHandle={primaryChannel?.handle}
+        siteTexts={siteTexts}
       />
     </>
   );

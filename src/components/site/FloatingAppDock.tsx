@@ -3,26 +3,26 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_SITE_TEXTS } from "@/lib/site";
 import { SakuraIcon } from "./SakuraEffect";
 
 type Props = {
   primaryContactUrl?: string | null;
   primaryContactLabel?: string | null;
   primaryContactHandle?: string | null;
+  siteTexts?: typeof DEFAULT_SITE_TEXTS;
 };
 
 type DockItem = {
+  key: "dockHome" | "dockPayment" | "dockCredit" | "dockWorks" | "dockExchange" | "dockContact";
   href: string;
-  label: string;
-  tip: string;
   renderIcon: (active: boolean) => React.ReactNode;
 };
 
 const DOCK_ITEMS: DockItem[] = [
   {
+    key: "dockHome",
     href: "/",
-    label: "หน้าแรก",
-    tip: "หน้าแรก ✨",
     renderIcon: (active) => (
       <svg viewBox="0 0 24 24" className="size-[19px]" fill={active ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" aria-hidden>
         <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 10.75 12 4.5l7.5 6.25v7.75a1.75 1.75 0 0 1-1.75 1.75h-3.5v-4.5a2.25 2.25 0 0 0-4.5 0v4.5h-3.5A1.75 1.75 0 0 1 4.5 18.5v-7.75Z" />
@@ -30,9 +30,8 @@ const DOCK_ITEMS: DockItem[] = [
     ),
   },
   {
+    key: "dockPayment",
     href: "/payment",
-    label: "ชำระเงิน",
-    tip: "เลขบัญชี & อ่านก่อนโอน",
     renderIcon: (active) => (
       <svg viewBox="0 0 24 24" className="size-[19px]" fill={active ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" aria-hidden>
         <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
@@ -42,20 +41,8 @@ const DOCK_ITEMS: DockItem[] = [
     ),
   },
   {
-    href: "/shop",
-    label: "ร้าน",
-    tip: "บัญชีร้าน ♡",
-    renderIcon: () => (
-      <svg viewBox="0 0 24 24" className="size-[19px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4 9.5 5.5 5h13L20 9.5a2.25 2.25 0 0 1-4.5 0 2.25 2.25 0 0 1-4.5 0 2.25 2.25 0 0 1-4.5 0A2.25 2.25 0 0 1 4 9.5Z" />
-        <path strokeLinecap="round" strokeLinejoin="round" d="M5.5 11.75v6.5A1.75 1.75 0 0 0 7.25 20h9.5a1.75 1.75 0 0 0 1.75-1.75v-6.5" />
-      </svg>
-    ),
-  },
-  {
+    key: "dockCredit",
     href: "/credit",
-    label: "เครดิต",
-    tip: "รีวิวลูกค้า ★",
     renderIcon: (active) => (
       <svg viewBox="0 0 24 24" className="size-[19px]" fill={active ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" aria-hidden>
         <path strokeLinecap="round" strokeLinejoin="round" d="m12 3.75 2.35 4.76 5.25.76-3.8 3.7.9 5.23L12 15.73l-4.7 2.47.9-5.23-3.8-3.7 5.25-.76L12 3.75Z" />
@@ -63,9 +50,8 @@ const DOCK_ITEMS: DockItem[] = [
     ),
   },
   {
+    key: "dockWorks",
     href: "/works",
-    label: "ผลงาน",
-    tip: "ตัวอย่างงาน ▶",
     renderIcon: () => (
       <svg viewBox="0 0 24 24" className="size-[19px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
         <rect x="4" y="5.5" width="16" height="13" rx="3.25" />
@@ -74,22 +60,17 @@ const DOCK_ITEMS: DockItem[] = [
     ),
   },
   {
-    href: "/groups",
-    label: "กลุ่ม",
-    tip: "ตัวอย่างกลุ่ม + Drive",
-    renderIcon: () => (
-      <svg viewBox="0 0 24 24" className="size-[19px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-        <rect x="4.5" y="4.5" width="6.2" height="6.2" rx="1.8" />
-        <rect x="13.3" y="4.5" width="6.2" height="6.2" rx="1.8" />
-        <rect x="4.5" y="13.3" width="6.2" height="6.2" rx="1.8" />
-        <rect x="13.3" y="13.3" width="6.2" height="6.2" rx="1.8" />
+    key: "dockExchange",
+    href: "/exchange",
+    renderIcon: (active) => (
+      <svg viewBox="0 0 24 24" className="size-[19px]" fill="none" stroke="currentColor" strokeWidth={active ? "2.1" : "1.8"} aria-hidden>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M7 7h11m0 0-3-3m3 3-3 3M17 17H6m0 0 3 3m-3-3 3-3" />
       </svg>
     ),
   },
   {
+    key: "dockContact",
     href: "/contact",
-    label: "ติดต่อ",
-    tip: "ทักแชทร้าน ♪",
     renderIcon: (active) => (
       <svg viewBox="0 0 24 24" className="size-[19px]" fill={active ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" aria-hidden>
         <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 18.2 4 20l.6-3.4A7.5 7.5 0 1 1 19.5 12a7.5 7.5 0 0 1-13 6.2Z" />
@@ -98,7 +79,12 @@ const DOCK_ITEMS: DockItem[] = [
   },
 ];
 
-export function FloatingAppDock({ primaryContactUrl, primaryContactLabel, primaryContactHandle }: Props) {
+export function FloatingAppDock({
+  primaryContactUrl,
+  primaryContactLabel,
+  primaryContactHandle,
+  siteTexts = DEFAULT_SITE_TEXTS,
+}: Props) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [sparkNotice, setSparkNotice] = useState(false);
@@ -167,24 +153,25 @@ export function FloatingAppDock({ primaryContactUrl, primaryContactLabel, primar
       {/* Cute Floating App Bottom Dock */}
       <nav
         aria-label="แถบเมนูลอยสไตล์แอป"
-        className="fixed bottom-3 left-1/2 z-40 w-max max-w-[calc(100vw-0.75rem)] -translate-x-1/2 sm:bottom-4"
+        className="fixed bottom-3 left-1/2 z-40 w-[calc(100vw-1rem)] max-w-[32rem] -translate-x-1/2 sm:bottom-4 sm:w-max"
       >
-        <div className="flex items-center gap-0.5 rounded-[26px] border border-[#F4CBD4] bg-[#FFFAFA]/95 px-1.5 py-1.5 shadow-[0_14px_38px_-12px_rgba(161,140,145,0.48),0_2px_10px_-2px_rgba(244,203,212,0.45)] backdrop-blur-sm sm:gap-1.5 sm:px-2.5 sm:py-2">
+        <div className="flex w-full items-center gap-0 rounded-[26px] border border-[#F4CBD4] bg-[#FFFAFA]/95 px-1.5 py-1.5 shadow-[0_14px_38px_-12px_rgba(161,140,145,0.48),0_2px_10px_-2px_rgba(244,203,212,0.45)] backdrop-blur-sm sm:w-auto sm:gap-1 sm:px-2.5 sm:py-2">
           {DOCK_ITEMS.map((item) => {
             const active = isActive(item.href);
+            const text = siteTexts[item.key];
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="group relative flex w-[2.38rem] flex-col items-center gap-0.5 rounded-2xl py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#D99CAC] sm:w-[3.45rem]"
+                className="group relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#D99CAC] sm:w-[3.45rem] sm:flex-none"
               >
                 {/* Cute Hover Tooltip (Desktop) */}
                 <span
                   aria-hidden
                   className="pointer-events-none absolute -top-9 hidden whitespace-nowrap rounded-full border border-[#F4CBD4] bg-[#FFFAFA] px-2.5 py-0.5 text-[11px] font-medium text-[#66545A] opacity-0 shadow-[0_8px_18px_-8px_rgba(161,140,145,0.5)] transition-all duration-200 ease-out group-hover:-translate-y-1 group-hover:opacity-100 sm:block"
                 >
-                  {item.tip}
+                  {text.tip}
                 </span>
 
                 {/* App Squircle Icon */}
@@ -200,11 +187,11 @@ export function FloatingAppDock({ primaryContactUrl, primaryContactLabel, primar
 
                 {/* Compact Label */}
                 <span
-                  className={`text-[10px] leading-tight transition-colors sm:text-[11px] ${
+                  className={`max-w-full truncate px-0.5 text-[9px] leading-tight transition-colors sm:text-[11px] ${
                     active ? "font-semibold text-[#66545A]" : "font-medium text-[#A18C91] group-hover:text-[#66545A]"
                   }`}
                 >
-                  {item.label}
+                  {text.label}
                 </span>
 
                 {/* Active Dot Indicator */}
@@ -330,7 +317,7 @@ export function FloatingAppDock({ primaryContactUrl, primaryContactLabel, primar
               }`}
             />
             <span className="mt-0.5 text-[9px] font-semibold tracking-tight text-[#66545A]">
-              {menuOpen ? "ปิด" : "เมนูลัด"}
+              {menuOpen ? "ปิด" : siteTexts.dockMenuLabel}
             </span>
           </span>
         </button>

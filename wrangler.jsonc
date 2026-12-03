@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "makiyano",
+  "name": "makiyano-v2",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -8,17 +8,20 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "vars": {
+    "SITE_URL": "https://makiyano-v2.wo-nad.workers.dev"
+  },
   "r2_buckets": [
     {
       "binding": "MEDIA",
-      "bucket_name": "kdot-store-media"
+      "bucket_name": "makiyano-v2-media"
     }
   ],
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "kdot-store-db",
-      "database_id": "00d6916b-8222-46da-83a2-9a0a219c2692",
+      "database_name": "makiyano-v2-db",
+      "database_id": "fa240fdc-188c-4a68-9bd1-a98088fdc9e1",
       "migrations_dir": "drizzle"
     }
   ],

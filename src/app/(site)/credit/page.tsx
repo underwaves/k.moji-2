@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ReviewsBoard } from "@/components/site/ReviewsBoard";
 import { Arrow, SectionLabel } from "@/components/site/ui";
 import { getPublishedReviews, getSettings } from "@/lib/data";
+import { resolveSiteTexts } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 
 export default async function CreditPage() {
   const [settings, reviews] = await Promise.all([getSettings(), getPublishedReviews()]);
+  const siteTexts = resolveSiteTexts(settings.siteTexts);
 
   return (
     <div>
@@ -37,8 +39,8 @@ export default async function CreditPage() {
         <section className="rule bg-[#FCECEF]/45 py-14 md:py-16">
           <div className="container-x grid gap-8 md:grid-cols-12">
             <div className="md:col-span-4">
-              <SectionLabel no="01">Trust Guarantee</SectionLabel>
-              <h2 className="t-headline mt-3 text-2xl text-[#66545A] sm:text-3xl">การันตีการดูแล</h2>
+              <SectionLabel no="01">{siteTexts.creditGuaranteeLabel}</SectionLabel>
+              <h2 className="t-headline mt-3 text-2xl text-[#66545A] sm:text-3xl">{siteTexts.creditGuaranteeTitle}</h2>
             </div>
             <div className="md:col-span-8">
               <div className="rounded-2xl border border-[#F8DDE3] bg-white p-6 sm:p-8">
@@ -54,8 +56,8 @@ export default async function CreditPage() {
         <section className="rule container-x py-14 md:py-20">
           <div className="grid gap-10 md:grid-cols-12">
             <div className="md:col-span-4">
-              <SectionLabel no="02">FAQ</SectionLabel>
-              <h2 className="t-headline mt-3 text-2xl text-[#66545A] sm:text-3xl">คำถามเกี่ยวกับเครดิตร้าน</h2>
+              <SectionLabel no="02">{siteTexts.creditFaqLabel}</SectionLabel>
+              <h2 className="t-headline mt-3 text-2xl text-[#66545A] sm:text-3xl">{siteTexts.creditFaqTitle}</h2>
             </div>
             <div className="space-y-4 md:col-span-8">
               {settings.creditFaq.map((f, i) => (
@@ -72,12 +74,12 @@ export default async function CreditPage() {
       {/* Bottom CTA */}
       <section className="rule container-x py-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-sm text-[#A18C91]">มั่นใจแล้วต้องการสอบถามรายละเอียดหรือติดต่อสั่งงาน?</p>
+          <p className="text-sm text-[#A18C91]">{siteTexts.creditBottomCtaText}</p>
           <Link
             href="/contact"
             className="inline-flex items-center gap-2 rounded-full bg-[#F8DDE3] px-6 py-3 text-sm font-medium text-[#66545A] transition hover:bg-[#F4CBD4]"
           >
-            ติดต่อแอดมินร้าน
+            {siteTexts.creditBottomCtaButton}
             <Arrow />
           </Link>
         </div>

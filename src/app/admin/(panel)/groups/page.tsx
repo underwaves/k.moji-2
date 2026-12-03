@@ -1,27 +1,23 @@
-import { asc, desc } from "drizzle-orm";
 import { AdminPageHeader } from "@/components/admin/AdminUi";
-import { getDb } from "@/db";
-import { groupCategories, groups } from "@/db/schema";
-import { GroupsManager } from "./GroupsManager";
+import { ExchangeConfigEditor } from "@/components/admin/ExchangeConfigEditor";
+import { getSettings } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminGroupsPage() {
-  const db = await getDb();
-  const [categories, groupRows] = await Promise.all([
-    db.select().from(groupCategories).orderBy(asc(groupCategories.sortOrder), asc(groupCategories.id)),
-    db.query.groups.findMany({
-      orderBy: [asc(groups.sortOrder), desc(groups.createdAt)],
-      with: { category: { columns: { id: true, name: true, slug: true } } },
-    }),
-  ]);
+  const settings = await getSettings();
 
   return (
-    <div className="max-w-6xl">
+    <div className="max-w-5xl">
       <AdminPageHeader
-        eyebrow="Group Showcase"
-        title="จัดการตัวอย่างกลุ่มบริการ"
-        description="เพิ่ม แก้ไข ลบ อัปโหลดภาพหน้าปก จัดหมวดหมู่ และกำหนดสถานะการให้บริการของแต่ละกลุ่ม"
+        eyebrow="Currency Exchange"
+        title="จัดการหน้าแลกเงิน (ลาว-ไทย & ไทย-ลาว)"
+        description="แก้ไขข้อความ โน้ตสลิป คิวอาร์โค้ด เลขบัญชี และข้อตกลงสำหรับหน้าแลกเงิน ลาว-ไทย (/groups) และหน้าแลกเงินไทย-ลาว (/exchange)"
       />
-      <GroupsManager categories={categories} groups={groupRows} />
+      <ExchangeConfigEditor
+        laoThaiRaw={settings.laoThaiExchangeConfig}
+        thaiLaoRaw={settings.thaiLaoExchangeConfig}
+      />
     </div>
   );
 }

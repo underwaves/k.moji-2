@@ -36,11 +36,23 @@ export type TitledText = { title: string; body: string };
 export type HoursRow = { label: string; time: string };
 export type FaqRow = { q: string; a: string };
 export type FooterLink = { label: string; href: string };
-export type HomeVideoItem = { title: string; caption: string; url: string; posterUrl?: string };
+export type HomeVideoItem = { title: string; caption: string; url: string; posterUrl?: string; aspectRatio?: string };
+export type HomeCategoryCardItem = { title?: string; desc?: string };
+export type HomeCategoryCardsConfig = {
+  payment?: HomeCategoryCardItem;
+  shop?: HomeCategoryCardItem;
+  credit?: HomeCategoryCardItem;
+  works?: HomeCategoryCardItem;
+  groups?: HomeCategoryCardItem;
+  exchange?: HomeCategoryCardItem;
+  contact?: HomeCategoryCardItem;
+};
 export type PaymentConfig = {
+  title?: string;
   subtitle: string;
   preTransferTitle: string;
   preTransferNotes: string[];
+  dividerLabel?: string;
   slipNotePrompt: string;
   slipNoteValue: string;
   bankBadge: string;
@@ -48,7 +60,69 @@ export type PaymentConfig = {
   accountNumber: string;
   agreementsTitle: string;
   agreements: string[];
+  contactButtonLabel?: string;
   qrImageKey?: string | null;
+};
+export type DockItemText = {
+  label?: string;
+  tip?: string;
+};
+export type SiteTextsConfig = {
+  // Floating Dock (Image 2)
+  dockHome?: DockItemText;
+  dockPayment?: DockItemText;
+  dockCredit?: DockItemText;
+  dockWorks?: DockItemText;
+  dockGroups?: DockItemText;
+  dockExchange?: DockItemText;
+  dockContact?: DockItemText;
+  dockMenuLabel?: string;
+  // Home & Profile Card
+  profileVerifiedTitle?: string;
+  profileDefaultBio?: string;
+  profileStat1Label?: string;
+  profileStat2Label?: string;
+  profileStat3Label?: string;
+  profileStat3Value?: string;
+  homeExploreLabel?: string;
+  homeFeaturedTitle?: string;
+  homeViewAllWorksLabel?: string;
+  homeContactLinkLabel?: string;
+  homeEmptyAnnouncementsTitle?: string;
+  homeEmptyAnnouncementsBody?: string;
+  // Works / Products Page
+  worksAllLabel?: string;
+  worksOrderButtonLabel?: string;
+  worksOrderModalTitle?: string;
+  worksShippingLabel?: string;
+  worksShippingPlaceholder?: string;
+  worksSlipLabel?: string;
+  worksSubmitOrderLabel?: string;
+  worksOrderSuccessTitle?: string;
+  // Credit Page
+  creditGuaranteeLabel?: string;
+  creditGuaranteeTitle?: string;
+  creditFaqLabel?: string;
+  creditFaqTitle?: string;
+  creditBottomCtaText?: string;
+  creditBottomCtaButton?: string;
+  // Contact Page
+  contactPrimaryBadge?: string;
+  contactHoursLabel?: string;
+  contactHoursTitle?: string;
+  contactHoursFallback?: string;
+  contactOtherTitle?: string;
+  // Footer
+  footerIndexTitle?: string;
+  footerContactTitle?: string;
+  footerBadgeText?: string;
+};
+export type WorkSizeOption = {
+  id: string;
+  label: string;
+  price: number;
+  note?: string;
+  inStock?: boolean;
 };
 export type LineNotifyConfig = {
   enabled: boolean;
@@ -57,12 +131,16 @@ export type LineNotifyConfig = {
   useBroadcast: boolean;
   notifyOnNewOrder: boolean;
   notifyOnSlipUpload: boolean;
+  slipApprovedTemplate?: string;
+  slipPendingTemplate?: string;
+  newOrderTemplate?: string;
 };
-export type SlipVerifyProvider = "none" | "slipok" | "easyslip";
+export type SlipVerifyProvider = "none" | "slip2go" | "slipok" | "easyslip";
 export type SlipVerifyConfig = {
   provider: SlipVerifyProvider;
   branchId: string;
   apiKey: string;
+  apiUrl?: string;
   autoApproveMatched: boolean;
   strictAccountMatch: boolean;
 };
@@ -100,6 +178,12 @@ export const shopSettings = sqliteTable(
     youtubeMusicUrl: text("youtube_music_url").notNull().default(""),
     youtubeMusicTitle: text("youtube_music_title").notNull().default(""),
     homeVideos: text("home_videos", { mode: "json" }).$type<HomeVideoItem[]>().notNull().default([]),
+    // Homepage Section Titles
+    homeCategoriesTitle: text("home_categories_title").notNull().default("เลือกสำรวจตามหมวดหมู่"),
+    homeWorksTitle: text("home_works_title").notNull().default("ผลงานคัดสรรจากทางร้าน"),
+    homeAnnouncementsTitle: text("home_announcements_title").notNull().default("ประกาศ & โปรโมชันล่าสุด"),
+    homeVideosTitle: text("home_videos_title").notNull().default("ตัวอย่างวิดีโอจากทางร้าน"),
+    homeCategoryCards: text("home_category_cards", { mode: "json" }).$type<HomeCategoryCardsConfig | null>(),
     // Shop profile
     profileIntro: text("profile_intro").notNull().default(""),
     history: text("history").notNull().default(""),
@@ -122,6 +206,9 @@ export const shopSettings = sqliteTable(
     footerLinks: text("footer_links", { mode: "json" }).$type<FooterLink[]>().notNull().default([]),
     copyrightText: text("copyright_text").notNull().default(""),
     paymentConfig: text("payment_config", { mode: "json" }).$type<PaymentConfig | null>(),
+    laoThaiExchangeConfig: text("lao_thai_exchange_config", { mode: "json" }).$type<PaymentConfig | null>(),
+    thaiLaoExchangeConfig: text("thai_lao_exchange_config", { mode: "json" }).$type<PaymentConfig | null>(),
+    siteTexts: text("site_texts", { mode: "json" }).$type<SiteTextsConfig | null>(),
     lineConfig: text("line_config", { mode: "json" }).$type<LineNotifyConfig | null>(),
     slipVerifyConfig: text("slip_verify_config", { mode: "json" }).$type<SlipVerifyConfig | null>(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" })
@@ -262,6 +349,9 @@ export const works = sqliteTable(
     summary: text("summary").notNull().default(""),
     description: text("description").notNull().default(""),
     tools: text("tools").notNull().default(""),
+    price: real("price").notNull().default(0),
+    sizes: text("sizes", { mode: "json" }).$type<WorkSizeOption[]>().notNull().default([]),
+    videoUrl: text("video_url").notNull().default(""),
     isFeatured: integer("is_featured", { mode: "boolean" }).notNull().default(false),
     isPublished: integer("is_published", { mode: "boolean" }).notNull().default(true),
     sortOrder: integer("sort_order").notNull().default(0),
@@ -472,6 +562,7 @@ export const appOrders = sqliteTable(
     totalPrice: real("total_price").notNull(),
     customerName: text("customer_name").notNull(),
     contactInfo: text("contact_info").notNull(),
+    shippingAddress: text("shipping_address").notNull().default(""),
     note: text("note").notNull().default(""),
     status: text("status", { enum: ["pending", "confirmed", "delivered", "cancelled"] })
       .notNull()

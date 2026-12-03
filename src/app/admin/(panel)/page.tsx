@@ -64,19 +64,19 @@ export default async function AdminDashboardPage() {
 
   const stats = [
     {
-      label: "แอปพรีเมี่ยม & ออเดอร์",
-      value: Number(appProductCount.n),
-      sub: `ออเดอร์ทั้งหมด ${orderCount.n} · รอดำเนินการ ${pendingOrderCount.n}`,
+      label: "ออเดอร์ & ที่อยู่จัดส่ง",
+      value: Number(orderCount.n),
+      sub: `รอดำเนินการ ${pendingOrderCount.n} · สินค้าแอป ${appProductCount.n}`,
       href: "/admin/orders",
     },
     {
-      label: "หมวดหมู่ทั้งหมด",
-      value: Number(workCatCount.n) + Number(groupCatCount.n),
-      sub: `ผลงาน ${workCatCount.n} · กลุ่ม ${groupCatCount.n}`,
+      label: "หมวดหมู่สินค้า / ผลงาน",
+      value: Number(workCatCount.n),
+      sub: `จัดการหมวดหมู่สินค้าทั้งหมด`,
       href: "/admin/works",
     },
     {
-      label: "ผลงาน (Showcase)",
+      label: "สินค้า & ไซส์ (หน้าผลงาน)",
       value: Number(workCount.n),
       sub: `เผยแพร่แล้ว ${publishedWorkCount.n} รายการ`,
       href: "/admin/works",
@@ -88,9 +88,9 @@ export default async function AdminDashboardPage() {
       href: "/admin/videos",
     },
     {
-      label: "ตัวอย่างกลุ่มบริการ",
-      value: Number(groupCount.n),
-      sub: `จัดการสถานะ & ภาพหน้าปก`,
+      label: "หน้าแลกเงิน (ลาว-ไทย / ไทย-ลาว)",
+      value: 2,
+      sub: `จัดการโน้ตสลิป คิวอาร์ และเลขบัญชี`,
       href: "/admin/groups",
     },
     {
@@ -186,23 +186,23 @@ export default async function AdminDashboardPage() {
           </div>
           <div className="mt-4 grid gap-2.5">
             {[
-              { href: "/admin/orders", title: "+ เพิ่ม/แก้ราคาแอปพรีเมี่ยม (1/3/7/30 วัน) & ออเดอร์" },
+              { href: "/admin/orders", title: "+ ดูออเดอร์ & ที่อยู่จัดส่งลูกค้า" },
+              { href: "/admin/works", title: "+ เพิ่มสินค้า ไซส์ & ราคา (หน้าผลงาน)" },
+              { href: "/admin/groups", title: "จัดการหน้าแลกเงิน (ลาว-ไทย / ไทย-ลาว)" },
               { href: "/admin/videos", title: "+ อัปโหลด VDO ตัวอย่างของร้าน (หน้าแรก)" },
-              { href: "/admin/works", title: "+ เพิ่มผลงานใหม่ใน Work Showcase" },
-              { href: "/admin/groups", title: "+ เพิ่มตัวอย่างกลุ่มบริการ" },
               { href: "/admin/credits", title: "+ จัดการเครดิตรีวิวลูกค้า" },
               { href: "/admin/announcements", title: "+ สร้างประกาศ / โปรโมชัน" },
               { href: "/admin/contacts", title: "+ จัดการ LINE / Facebook / ลิงก์ติดต่อ" },
               { href: "/admin/shop", title: "แก้ไขข้อมูลร้าน เวลาทำการ และกฎ" },
-              { href: "/admin/settings", title: "เปลี่ยนโลโก้ ภาพปก Hero และโทนสี" },
+              { href: "/admin/settings", title: "แก้ไขข้อความทุกส่วนในเว็บ, QR ชำระเงิน & โลโก้" },
             ].map((q) => (
               <Link
                 key={q.href + q.title}
                 href={q.href}
-                className="flex items-center justify-between rounded-xl border border-line bg-paper/70 px-4 py-3 text-sm font-medium transition-colors hover:border-line-strong hover:bg-surface-2"
+                className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-line bg-paper/70 px-4 py-3 text-sm font-medium transition-colors hover:border-line-strong hover:bg-surface-2"
               >
-                <span>{q.title}</span>
-                <span>→</span>
+                <span className="min-w-0 break-words">{q.title}</span>
+                <span className="shrink-0">→</span>
               </Link>
             ))}
           </div>

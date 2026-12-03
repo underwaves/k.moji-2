@@ -3,7 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { appOrders, appProducts } from "@/db/schema";
+import { appOrders, appProducts, works } from "@/db/schema";
 import { publicOrderSchema } from "@/lib/admin/validators";
 import { notifyLineNewOrder } from "@/lib/line-notify";
 import { serializePublicOrder } from "@/lib/public-order";
@@ -32,10 +32,11 @@ function isUniqueConstraintError(err: unknown): boolean {
 
 function matchesOrderDetails(
   order: typeof appOrders.$inferSelect,
-  expected: { productId: number; planLabel: string; quantity: number },
+  expected: { productId: number | null; productName: string; planLabel: string; quantity: number },
 ): boolean {
   return (
     order.productId === expected.productId &&
+    order.productName === expected.productName &&
     order.planLabel === expected.planLabel &&
     order.quantity === expected.quantity
   );
@@ -73,25 +74,69 @@ export async function POST(req: NextRequest) {
 
   const db = await getDb();
 
-  const [product] = await db
-    .select()
-    .from(appProducts)
-    .where(and(eq(appProducts.id, parsed.data.productId), eq(appProducts.isPublished, true)))
-    .limit(1);
+  let orderProductId: number | null = null;
+  let orderProductName = "";
+  let orderPlanLabel = "";
+  let orderPlanDays = 0;
+  let unitPrice = 0;
 
-  if (!product) {
-    return NextResponse.json({ error: "ไม่พบแอปที่เลือก หรือรายการถูกปิดชั่วคราว" }, { status: 404 });
+  if (parsed.data.workId) {
+    const [work] = await db
+      .select()
+      .from(works)
+      .where(and(eq(works.id, parsed.data.workId), eq(works.isPublished, true)))
+      .limit(1);
+
+    if (!work) {
+      return NextResponse.json({ error: "ไม่พบสินค้าที่เลือก หรือรายการถูกปิดชั่วคราว" }, { status: 404 });
+    }
+
+    const sizes = work.sizes ?? [];
+    if (sizes.length > 0) {
+      const size = parsed.data.sizeId
+        ? sizes.find((s) => s.id === parsed.data.sizeId)
+        : sizes.find((s) => s.inStock !== false) ?? sizes[0];
+      if (!size) {
+        return NextResponse.json({ error: "ไม่พบไซส์ที่เลือก" }, { status: 400 });
+      }
+      if (size.inStock === false) {
+        return NextResponse.json({ error: "ไซส์นี้สินค้าหมดชั่วคราว กรุณาเลือกไซส์อื่น" }, { status: 400 });
+      }
+      orderPlanLabel = size.label;
+      unitPrice = Math.max(0, Number(size.price) || 0);
+    } else {
+      orderPlanLabel = "มาตรฐาน";
+      unitPrice = Math.max(0, Number(work.price) || 0);
+    }
+    orderProductName = work.title;
+  } else if (parsed.data.productId && parsed.data.planId) {
+    const [product] = await db
+      .select()
+      .from(appProducts)
+      .where(and(eq(appProducts.id, parsed.data.productId), eq(appProducts.isPublished, true)))
+      .limit(1);
+
+    if (!product) {
+      return NextResponse.json({ error: "ไม่พบแอปที่เลือก หรือรายการถูกปิดชั่วคราว" }, { status: 404 });
+    }
+
+    const plan = (product.plans ?? []).find((p) => p.id === parsed.data.planId);
+    if (!plan) {
+      return NextResponse.json({ error: "ไม่พบแพ็กเกจจำนวนวันที่เลือก" }, { status: 400 });
+    }
+    if (plan.inStock === false) {
+      return NextResponse.json({ error: "แพ็กเกจนี้สินค้าหมดชั่วคราว กรุณาเลือกจำนวนวันอื่น" }, { status: 400 });
+    }
+
+    orderProductId = product.id;
+    orderProductName = product.name;
+    orderPlanLabel = plan.label;
+    orderPlanDays = plan.days;
+    unitPrice = Math.max(0, Number(plan.price) || 0);
+  } else {
+    return NextResponse.json({ error: "กรุณาเลือกสินค้าที่ต้องการสั่งซื้อ" }, { status: 400 });
   }
 
-  const plan = (product.plans ?? []).find((p) => p.id === parsed.data.planId);
-  if (!plan) {
-    return NextResponse.json({ error: "ไม่พบแพ็กเกจจำนวนวันที่เลือก" }, { status: 400 });
-  }
-  if (plan.inStock === false) {
-    return NextResponse.json({ error: "แพ็กเกจนี้สินค้าหมดชั่วคราว กรุณาเลือกจำนวนวันอื่น" }, { status: 400 });
-  }
-
-  const unitPrice = Math.max(0, Number(plan.price) || 0);
   const quantity = parsed.data.quantity;
   const totalPrice = Math.round(unitPrice * quantity * 100) / 100;
 
@@ -104,7 +149,14 @@ export async function POST(req: NextRequest) {
       .orderBy(desc(appOrders.createdAt))
       .limit(1);
     if (existingByKey) {
-      if (matchesOrderDetails(existingByKey, { productId: product.id, planLabel: plan.label, quantity })) {
+      if (
+        matchesOrderDetails(existingByKey, {
+          productId: orderProductId,
+          productName: orderProductName,
+          planLabel: orderPlanLabel,
+          quantity,
+        })
+      ) {
         return NextResponse.json(
           { order: serializePublicOrder(existingByKey), deduplicated: true },
           { status: 200 },
@@ -125,15 +177,16 @@ export async function POST(req: NextRequest) {
       .insert(appOrders)
       .values({
         orderCode,
-        productId: product.id,
-        productName: product.name,
-        planLabel: plan.label,
-        planDays: plan.days,
+        productId: orderProductId,
+        productName: orderProductName,
+        planLabel: orderPlanLabel,
+        planDays: orderPlanDays,
         quantity,
         unitPrice,
         totalPrice,
         customerName: parsed.data.customerName,
         contactInfo: parsed.data.contactInfo,
+        shippingAddress: parsed.data.shippingAddress || "",
         note: parsed.data.note,
         status: "pending",
         idempotencyKey: rawIdemp,
@@ -149,7 +202,14 @@ export async function POST(req: NextRequest) {
           .where(eq(appOrders.idempotencyKey, rawIdemp))
           .limit(1);
         if (concurrentOrder) {
-          if (matchesOrderDetails(concurrentOrder, { productId: product.id, planLabel: plan.label, quantity })) {
+          if (
+            matchesOrderDetails(concurrentOrder, {
+              productId: orderProductId,
+              productName: orderProductName,
+              planLabel: orderPlanLabel,
+              quantity,
+            })
+          ) {
             return NextResponse.json(
               { order: serializePublicOrder(concurrentOrder), deduplicated: true },
               { status: 200 },
@@ -176,12 +236,22 @@ export async function POST(req: NextRequest) {
   revalidatePath("/admin");
   revalidatePath("/admin/orders");
 
-  const lineTask = notifyLineNewOrder(created, req.nextUrl.origin).catch(() => {});
+  const lineTask = notifyLineNewOrder(created, req.nextUrl.origin).catch((err) => {
+    console.error("[LINE Notify New Order Error]", err);
+  });
   try {
     const { ctx } = await getCloudflareContext({ async: true });
     ctx.waitUntil(lineTask);
   } catch {
-    await lineTask;
+    // local context
+  }
+  try {
+    await Promise.race([
+      lineTask,
+      new Promise((resolve) => setTimeout(resolve, 3500)),
+    ]);
+  } catch {
+    // keep response responsive
   }
 
   return NextResponse.json({ order: serializePublicOrder(created) }, { status: 201 });
